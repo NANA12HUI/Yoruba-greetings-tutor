@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yorùbá Greetings Tutor</title>
+<style>
+:root{--bg:#f6f1e7;--ink:#1d2a1f;--muted:#5c6a5e;--card:#fffdf8;--line:#d9d0bd;--accent:#1f6b3a;--accent-ink:#ffffff;--gold:#b5791a}
+@media (prefers-color-scheme:dark){:root{--bg:#10190f;--ink:#f1ecde;--muted:#a3b0a4;--card:#192416;--line:#2c3b29;--accent:#6fd08c;--accent-ink:#0c1a10;--gold:#e0a542}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:34rem;margin:0 auto;padding:1.5rem 1.1rem 3rem}
+h1{font-size:1.9rem;line-height:1.15;margin:0 0 .4rem}
+.sub{color:var(--muted);margin:0 0 1.4rem;font-family:system-ui,sans-serif;font-size:.95rem}
+h2{font:600 1rem system-ui,sans-serif;margin:0 0 .6rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.4rem}
+.chips button{font:500 .95rem system-ui,sans-serif;padding:.6rem .9rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+.label{font:500 .85rem system-ui,sans-serif;color:var(--muted);margin:0 0 .2rem}
+.greet{font-size:2.1rem;line-height:1.2;margin:0 0 1rem;color:var(--accent);font-weight:700}
+.reply{font-size:1.4rem;margin:0 0 1rem}
+.reply.soon{font-size:1rem;color:var(--muted);font-style:italic}
+.note{margin:0;border-top:1px solid var(--line);padding-top:.9rem}
+.mean{font-family:system-ui,sans-serif;font-size:.95rem;color:var(--muted);margin:0 0 1rem}
+.reveal{font:600 .95rem system-ui,sans-serif;padding:.6rem 1rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;margin-bottom:1rem}
+footer{margin-top:1.6rem;font:.85rem/1.5 system-ui,sans-serif;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Yorùbá Greetings Tutor</h1>
+<p class="sub">Who are you greeting? Pick one and learn what to say, how they reply, and why it matters.</p>
+<h2>Choose a situation</h2>
+<div class="chips" id="chips" role="group" aria-label="Situations"></div>
+<section class="card" aria-live="polite">
+<p class="label">You say</p>
+<p class="greet" id="greet"></p>
+<p class="mean" id="mean"></p>
+<button class="reveal" id="reveal" type="button">Show the reply</button>
+<div id="replyBox" hidden>
+<p class="label">They reply</p>
+<p class="reply" id="reply"></p>
+</div>
+<p class="note" id="note"></p>
+</section>
+<footer>Built with Claude at the Kwara AI Summit 2.0 Hackathon. Greetings and tone marks are checked by Taiwo, who researches Yorùbá greetings. Replies marked “coming soon” are still being confirmed.</footer>
+</main>
+<script>
+var DATA=[
+{id:"morning",label:"Morning",greet:"Ẹ kú àárọ̀",mean:"Good morning",reply:null,note:"“Ẹ” is the respectful form. It is used for elders and for more than one person, and it shows you honour the person you greet."},
+{id:"afternoon",label:"Afternoon",greet:"Ẹ kú ọ̀sán",mean:"Good afternoon",reply:null,note:"Yorùbá greetings change with the time of day. Greeting at the right time shows you notice the person and the moment."},
+{id:"evening",label:"Evening",greet:"Ẹ kú ìrọ̀lẹ́",mean:"Good evening",reply:null,note:"Even a short evening greeting keeps people connected and shows care at the end of the day."},
+{id:"sitting",label:"People sitting",greet:"Ẹ kú ìjókòó",mean:"Greeting people who are sitting down",reply:null,note:"You greet people for what they are doing. Acknowledging them where they sit is a sign of respect."},
+{id:"arriving",label:"Arriving home",greet:"Ẹ kú ilé",mean:"Said by someone arriving, to the people at home",reply:"Ẹ káàbọ̀",note:"The person who arrives greets first, and the people at home answer with “welcome”. It makes the arrival warm and the bond between them clear."},
+{id:"working",label:"Someone working",greet:"Ẹ kú iṣẹ́",mean:"Greeting someone who is working",reply:null,note:"Greeting people at their work honours their effort. In Yorùbá culture, greeting is a way of saying “I see you”."}
+];
+var current=0;
+var chips=document.getElementById("chips");
+function render(){
+var d=DATA[current];
+document.getElementById("greet").textContent=d.greet;
+document.getElementById("mean").textContent=d.mean;
+document.getElementById("note").textContent=d.note;
+var r=document.getElementById("reply");
+if(d.reply){r.textContent=d.reply;r.className="reply"}else{r.textContent="Reply coming soon";r.className="reply soon"}
+document.getElementById("replyBox").hidden=true;
+document.getElementById("reveal").hidden=false;
+var b=chips.children;
+for(var i=0;i<b.length;i++){b[i].setAttribute("aria-pressed",i===current?"true":"false")}
+}
+DATA.forEach(function(d,i){
+var btn=document.createElement("button");
+btn.type="button";btn.textContent=d.label;
+btn.addEventListener("click",function(){current=i;render()});
+chips.appendChild(btn);
+});
+document.getElementById("reveal").addEventListener("click",function(){
+document.getElementById("replyBox").hidden=false;
+this.hidden=true;
+});
+render();
+</script>
+</body>
+</html>
